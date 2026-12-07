@@ -1,0 +1,16 @@
+Waiting Weather — third-party material
+
+Code
+- engine.js and paper.py: from the Lemo-Opuscar library's Watercolor Brush demo
+  (github.com/lemomo-ai/lemo-opuscar, styles/watercolor/demo), MIT licence.
+
+Fonts (self-hosted subsets, fonts/)
+- Caveat — Impallari Type, SIL Open Font License 1.1 (Google Fonts)
+- IBM Plex Mono — IBM, SIL Open Font License 1.1 (Google Fonts)
+
+Sound
+- All music, foley and ambience synthesised in mix.py (numpy), with helpers from the
+  library's core/audio/sfx.py (MIT). No samples, no recordings.
+
+Picture
+- Painted in code (canvas 2D); no images, footage or generated imagery.

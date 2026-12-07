@@ -1,0 +1,114 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>With and without lemo</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Caveat:wght@600&family=Source+Serif+4:opsz,wght@8..60,400;8..60,600&display=swap" rel="stylesheet">
+<style>
+/* VOICE: a calm side-by-side review, like a teacher marking two paintings of the same subject
+   IDEA: a sketchbook spread: two finished pages laid flat, notes pencilled underneath
+   PICTURE: the two films themselves, playing together, filling the first screen
+   COLOUR and TYPE: warm cotton paper, ink brown, rain blue for A, the umbrella red for B; Source Serif + Caveat notes
+   LAYOUT: two films side by side (stacked on phones), one sync control, then the scorecard table and what it cost */
+:root{color-scheme:light dark;--bg:light-dark(#f3ecdf,#1f1c19);--card:light-dark(#fbf7ef,#2a2622);--ink:light-dark(#2b2520,#efe6d8);--mute:light-dark(#6d6155,#b9ab98);--line:light-dark(#dccfba,#443c34);--a:light-dark(#4f6a86,#8fb0cf);--b:light-dark(#b93d25,#ec7a5f)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.55 "Source Serif 4",Georgia,serif;overflow-x:clip}
+.band{padding:clamp(28px,4vw,56px) max(5vw,16px);max-width:1320px;margin:0 auto}
+h1{font-size:clamp(32px,4.4vw,48px);line-height:1.08;margin:0 0 10px;text-wrap:balance;font-weight:600}
+h2{font-size:28px;line-height:1.15;margin:0 0 14px;font-weight:600}
+.lede{max-width:68ch;color:var(--mute);margin:0}
+.brief{font-family:Caveat,cursive;font-size:26px;line-height:1.2;color:var(--ink);margin:14px 0 0}
+.pair{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:clamp(14px,2vw,28px);margin-top:26px}
+.film{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:12px 12px 16px;box-shadow:0 1px 0 var(--line)}
+.film video{display:block;width:100%;aspect-ratio:16/9;border-radius:6px;background:#000}
+.tag{display:flex;align-items:baseline;gap:10px;margin:12px 4px 0;flex-wrap:wrap}
+.tag b{font-size:20px}.film.a b{color:var(--a)}.film.b b{color:var(--b)}
+.tag span{color:var(--mute);font-size:15px}
+.ctl{display:flex;gap:12px;align-items:center;flex-wrap:wrap;margin-top:18px}
+button{font:600 16px/1 "Source Serif 4",Georgia,serif;min-height:44px;padding:0 18px;border-radius:999px;border:1px solid var(--ink);background:var(--ink);color:var(--bg);cursor:pointer}
+button.ghost{background:transparent;color:var(--ink)}
+button:focus-visible{outline:3px solid var(--b);outline-offset:2px}
+.ctl small{color:var(--mute);font-size:14px}
+table{width:100%;border-collapse:collapse;font-size:16px;background:var(--card);border:1px solid var(--line);border-radius:10px;overflow:hidden}
+th,td{text-align:left;vertical-align:top;padding:12px 14px;border-bottom:1px solid var(--line)}
+th{font-size:15px;color:var(--mute);font-weight:600}
+td:first-child{font-weight:600;width:17%}
+tr:last-child td{border-bottom:0}
+td.a{border-left:3px solid var(--a)}td.b{border-left:3px solid var(--b)}
+.cols{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:28px}
+.cols p{margin:0 0 12px}
+.note{font-family:Caveat,cursive;font-size:22px;color:var(--b)}
+.small{font-size:14px;color:var(--mute)}
+ul{margin:0;padding-left:1.1em}li{margin:0 0 6px}
+@media(max-width:760px){.pair,.cols{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:600px){table{font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px}.stack td{display:flow-root;border:0;padding:3px 10px;padding-inline-start:8em;text-align:start}.stack td::before{content:attr(data-l);float:inline-start;width:7.5em;margin-inline-start:-8em;white-space:normal;color:var(--mute)}.stack td:empty{display:none}td:first-child{width:auto}}
+@media(prefers-reduced-motion:reduce){*{scroll-behavior:auto}}
+</style><script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script></head>
+<body>
+<section class="band">
+  <h1>The same 15-second film, made without lemo and with it</h1>
+  <p class="lede">Both films were made by Claude in the same session from the same one-line brief. Film A was made first, the usual way, before any of lemo's guides were opened. Film B followed the lemo-opuscar library from start to finish.</p>
+  <p class="brief">"A 15-second watercolor film: a cat waits at a rainy window until its person comes home."</p>
+
+  <div class="pair">
+    <figure class="film a" style="margin:0">
+      <video id="va" src="a.mp4" poster="a.jpg" controls playsinline preload="metadata"></video>
+      <div class="tag"><b>A · Without lemo</b><span>improvised, about 165 lines of code</span></div>
+    </figure>
+    <figure class="film b" style="margin:0">
+      <video id="vb" src="b.mp4" poster="b.jpg" controls playsinline preload="metadata"></video>
+      <div class="tag"><b>B · With lemo</b><span>"Waiting Weather", Watercolor Brush style</span></div>
+    </figure>
+  </div>
+  <div class="ctl">
+    <button id="both" type="button">Play both together</button>
+    <button id="stop" class="ghost" type="button">Stop</button>
+    <small>Both play muted so you can compare the pictures. Listen to each one on its own to compare the sound.</small>
+  </div>
+</section>
+
+<section class="band">
+  <h2>What changed</h2>
+  <table class="stack">
+    <thead><tr><th>Aspect</th><th>A · Without lemo</th><th>B · With lemo</th></tr></thead>
+    <tbody>
+      <tr><td>Planning</td><td class="a">None written down. Went straight to code.</td><td class="b">A treatment first: three candidate structures and the choice, logline, shot list, beat sheet, a cue map at 80 bpm and a sound table (TREATMENT.md).</td></tr>
+      <tr><td>Story</td><td class="a">Mood more than story: rain, headlights sweep, the cat turns its head, warm light, the word "Home."</td><td class="b">A journal kept in real time: "6:40 — waiting", "6:47 — still". A red umbrella appears down the street, the cat rises, "waiting" is struck through, then "6:52 — home." The ending echoes the opening.</td></tr>
+      <tr><td>Watercolor look</td><td class="a">Blurry stacked blobs on a textured fill. Rain drawn as ruler-straight lines, the cat as a flat silhouette.</td><td class="b">Lemo's brush engine: real strokes with tapering widths and dry-brush streaks. Each element paints itself in stroke by stroke, framed by ragged washes on fibrous paper.</td></tr>
+      <tr><td>Colour</td><td class="a">Blue and beige, then an orange gradient laid over everything at the end.</td><td class="b">Cool blues, with one accent kept for one thing (the red umbrella). At the peak, a warm wash floods in from the door side while the cat stays dark.</td></tr>
+      <tr><td>Camera</td><td class="a">One slow push-in.</td><td class="b">Four moves: locked while painting in, a push-in, a pan to the street, a pull-back for the ending.</td></tr>
+      <tr><td>Performance</td><td class="a">The head rotates a little.</td><td class="b">Crouch, rise with an overshoot, ears perk, tail lifts, head turns toward the door.</td></tr>
+      <tr><td>Sound</td><td class="a">Rain noise, five piano notes, one chord. Lemo specifically warns against this kind of generic piano.</td><td class="b">Kalimba, glockenspiel and a soft pad (from the style's sound palette). Every action has its own sound: brush rustles, pencil, a paw, the door latch, keys. Two deliberate silences, and the rain carries on over the ending.</td></tr>
+      <tr><td>Checks</td><td class="a">Looked at four stills.</td><td class="b">Contact sheets reviewed twice. The reading-time check caught the final note leaving the screen too soon, and it was fixed. Black-frame check, loudness measured, sign-off grep.</td></tr>
+      <tr><td>Loudness</td><td class="a">−11.5 LUFS (not normalized, so it plays louder)</td><td class="b">−14.1 LUFS (normalized to the streaming standard)</td></tr>
+      <tr><td>Delivered</td><td class="a">The video and its source</td><td class="b">The video, poster, TREATMENT.md, CREDITS (fonts and code licences), the source and a one-command build.sh</td></tr>
+    </tbody>
+  </table>
+</section>
+
+<section class="band">
+  <h2>What it costs, and what to keep in mind</h2>
+  <div class="cols">
+    <div>
+      <p><b>More time and setup.</b> B took several times longer and about three times as much code. The first run installs roughly 350 MB of tools: Node packages, a headless browser and a Python environment. Lemo says a normal 30 to 60 second film takes an agent 30 to 60 minutes.</p>
+      <p><b>It wants ffmpeg 7.</b> This cloud session only has ffmpeg 6.1, so lemo's own master step refused to run. B was mastered by hand to the same −14 LUFS target instead, and a fallback master6.sh is included.</p>
+    </div>
+    <div>
+      <p><b>Same artist, different method.</b> Lemo doesn't paint for Claude. It is a set of guides, style rules and tools that make Claude plan, direct and check the film like a small studio. Most of the difference above comes from those rules.</p>
+      <p><b>Kept short on purpose.</b> Lemo's default length is 30 to 60 seconds. Both films were kept to 15 seconds so the comparison is fair. A longer lemo film would have room for more of its style moves.</p>
+      <p class="note">Try it yourself in a new session: "Make a film in the Watercolor Brush style about…"</p>
+    </div>
+  </div>
+</section>
+<script>
+{
+  const a = document.getElementById('va'), b = document.getElementById('vb');
+  document.getElementById('both').addEventListener('click', async () => {
+    for (const v of [a, b]) { v.muted = true; v.currentTime = 0; }
+    try { await Promise.all([a.play(), b.play()]); } catch (e) { /* playback refused by the viewer */ }
+  });
+  document.getElementById('stop').addEventListener('click', () => { for (const v of [a, b]) { v.pause(); v.currentTime = 0; v.muted = false; } });
+  for (const v of [a, b]) v.addEventListener('volumechange', () => {});
+}
+</script>
+</body></html>
