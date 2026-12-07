@@ -1,0 +1,194 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Sprite workbench</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Pixelify+Sans:wght@500;700&family=Rubik:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+/* VOICE: playful, hands-on, a hobbyist's bench, not a SaaS tool.
+   IDEA: a cutting mat on a mustard desk; the sprite is pinned to it mid-work.
+   PICTURE: the live 16x16 editor itself, big, with a tiled scene preview beside it.
+   COLOUR and TYPE: mustard ground, aubergine ink, frog greens, one pink accent; Pixelify Sans titles, Rubik body.
+   LAYOUT: modest title, then tools | canvas | palette+preview; stacks title, canvas, tools, palette below 600px. */
+:root{color-scheme:light dark;
+  --bg:light-dark(#F2C230,#2B1A3A);
+  --ink:light-dark(#2B1A3A,#F7E7B4);
+  --mat:light-dark(#FFF8E8,#3B2750);
+  --line:light-dark(#2B1A3A,#F7E7B4);
+  --soft:light-dark(#E3AE14,#4A3462);
+  --accent:#FF6B9A}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Rubik,system-ui,sans-serif;overflow-x:clip}
+.band{padding:clamp(24px,4vw,56px) max(5vw,16px);max-width:1240px;margin:0 auto}
+h1{font:700 clamp(36px,6vw,52px)/1.05 "Pixelify Sans",monospace;margin:0 0 6px;text-wrap:balance}
+.lede{margin:0 0 28px;max-width:60ch}
+.bench{display:grid;grid-template-columns:auto minmax(0,1fr) minmax(0,300px);gap:24px;align-items:start}
+.tools{display:flex;flex-direction:column;gap:8px}
+.tool{display:flex;align-items:center;gap:10px;min-height:44px;padding:0 14px;border:2px solid var(--line);background:var(--mat);color:var(--ink);font:500 15px Rubik,sans-serif;border-radius:6px;cursor:pointer;box-shadow:3px 3px 0 var(--line)}
+.tool kbd{font:500 12px Rubik,sans-serif;opacity:.6;margin-left:auto}
+.tool[aria-pressed=true]{background:var(--accent);color:#2B1A3A}
+.tool:active{transform:translate(2px,2px);box-shadow:1px 1px 0 var(--line)}
+.tool:focus-visible,.sw:focus-visible,canvas:focus-visible{outline:3px solid var(--accent);outline-offset:3px}
+.tools hr{border:0;border-top:2px dashed var(--line);opacity:.35;margin:4px 0;width:100%}
+.mat{background:var(--mat);border:2px solid var(--line);border-radius:10px;padding:clamp(10px,2vw,20px);box-shadow:6px 6px 0 var(--line);transform:rotate(-.6deg)}
+.mat canvas{display:block;width:100%;aspect-ratio:1;image-rendering:pixelated;cursor:crosshair;touch-action:none;border-radius:2px}
+.status{display:flex;justify-content:space-between;gap:12px;font-size:14px;margin-top:10px;flex-wrap:wrap}
+.side{display:flex;flex-direction:column;gap:20px}
+.side h2{font:500 20px/1.1 "Pixelify Sans",monospace;margin:0 0 10px}
+.pal{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}
+.sw{height:48px;border:2px solid var(--line);border-radius:6px;cursor:pointer;position:relative;padding:0}
+.sw[aria-pressed=true]{box-shadow:0 0 0 3px var(--bg),0 0 0 6px var(--line)}
+.sw span{position:absolute;inset:auto 4px 2px auto;font-size:11px;color:#2B1A3A;background:#FFF8E8cc;padding:0 4px;border-radius:3px}
+.scene{position:relative;height:190px;border:2px solid var(--line);border-radius:8px;overflow:hidden;background:linear-gradient(#8FD3F4 0 62%,#4CB04A 62% 100%)}
+.scene canvas{position:absolute;image-rendering:pixelated}
+#big{width:96px;height:96px;left:50%;bottom:20px;transform:translateX(-50%);animation:hop 1.4s steps(4) infinite}
+@keyframes hop{0%,100%{bottom:20px}50%{bottom:44px}}
+.sizes{display:flex;align-items:end;gap:14px;margin-top:10px;font-size:13px}
+.sizes figure{margin:0;text-align:center}.sizes canvas{display:block;margin:0 auto 4px;image-rendering:pixelated}
+.note{font-size:13px;opacity:.75;margin-top:18px}
+.toast{position:fixed;left:50%;bottom:20px;transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:10px 16px;border-radius:6px;opacity:0;transition:opacity .2s;pointer-events:none}
+.toast.on{opacity:1}
+@media(max-width:900px){.bench{grid-template-columns:minmax(0,1fr) minmax(0,260px)}.tools{grid-column:1/-1;flex-direction:row;flex-wrap:wrap;order:2}.tools hr{display:none}.mat{order:1}.side{order:3}}
+@media(max-width:600px){.bench{grid-template-columns:minmax(0,1fr)}.side{grid-column:1}.tool kbd{display:none}.mat{transform:none}}
+@media(prefers-reduced-motion:reduce){#big{animation:none}.toast{transition:none}}
+</style>
+</head>
+<body>
+<main class="band">
+  <h1>Sprite workbench</h1>
+  <p class="lede">Draw a 16 × 16 sprite and watch it hop around a little scene as you work. A frog is already on the mat to get you started.</p>
+
+  <div class="bench">
+    <div class="tools" role="toolbar" aria-label="Drawing tools">
+      <button class="tool" data-tool="pen" aria-pressed="true">Pencil <kbd>B</kbd></button>
+      <button class="tool" data-tool="erase" aria-pressed="false">Eraser <kbd>E</kbd></button>
+      <button class="tool" data-tool="fill" aria-pressed="false">Fill <kbd>F</kbd></button>
+      <button class="tool" data-tool="pick" aria-pressed="false">Pick colour <kbd>I</kbd></button>
+      <hr>
+      <button class="tool" id="mirror" aria-pressed="true">Mirror <kbd>M</kbd></button>
+      <button class="tool" id="undo">Undo <kbd>⌘Z</kbd></button>
+      <button class="tool" id="redo">Redo <kbd>⇧⌘Z</kbd></button>
+      <button class="tool" id="clear">Clear</button>
+      <button class="tool" id="copy">Copy as text</button>
+    </div>
+
+    <div class="mat">
+      <canvas id="ed" width="512" height="512" tabindex="0" aria-label="Sprite canvas, 16 by 16 pixels"></canvas>
+      <div class="status"><span id="pos">Hover the mat to see coordinates</span><span id="count"></span></div>
+    </div>
+
+    <aside class="side">
+      <section>
+        <h2>Palette</h2>
+        <div class="pal" id="pal"></div>
+      </section>
+      <section>
+        <h2>In the scene</h2>
+        <div class="scene"><canvas id="big" width="16" height="16"></canvas></div>
+        <div class="sizes">
+          <figure><canvas id="s1" width="16" height="16" style="width:16px;height:16px"></canvas>1×</figure>
+          <figure><canvas id="s2" width="16" height="16" style="width:32px;height:32px"></canvas>2×</figure>
+          <figure><canvas id="s4" width="16" height="16" style="width:64px;height:64px"></canvas>4×</figure>
+        </div>
+      </section>
+    </aside>
+  </div>
+  <p class="note">Sample sprite drawn for this demo. Your drawing is kept in this browser between visits.</p>
+</main>
+<div class="toast" id="toast" role="status"></div>
+
+<script>
+{
+const N=16, CELL=32;
+const PAL=[
+  {k:'k',name:'Ink',hex:'#2B1A3A'},{k:'g',name:'Frog',hex:'#4CB04A'},
+  {k:'l',name:'Belly',hex:'#9BE06A'},{k:'w',name:'Bone',hex:'#FFF8E8'},
+  {k:'p',name:'Blush',hex:'#FF6B9A'},{k:'y',name:'Mustard',hex:'#F2C230'},
+  {k:'b',name:'Pond',hex:'#3E7BE0'},{k:'o',name:'Ember',hex:'#F08A2C'}];
+const FROG=[
+"................","................","..kkk......kkk..",".kwwwk....kwwwk.",
+".kwkwkkkkkkwkwk.",".kwwwggggggwwwk.","kggggggggggggggk","kgllllllllllllgk",
+"kgpgllllllllgpgk","kgglkkkkkkkklggk",".kggllllllllggk.","..kggggggggggk..",
+".kgk.kkkkkk.kgk.","kggk........kggk","kkkk........kkkk","................"];
+const toGrid=rows=>rows.map(r=>[...r].map(c=>PAL.findIndex(p=>p.k===c)));
+let grid, tool='pen', color=1, mirror=true, undo=[], redo=[], drawing=false;
+try{grid=JSON.parse(localStorage.getItem('pixel-lab-sprite'))}catch(e){}
+if(!Array.isArray(grid)||grid.length!==N) grid=toGrid(FROG);
+
+const ed=document.getElementById('ed'), cx=ed.getContext('2d');
+const previews=['big','s1','s2','s4'].map(id=>document.getElementById(id).getContext('2d'));
+const pal=document.getElementById('pal');
+const $=id=>document.getElementById(id);
+
+pal.innerHTML=PAL.map((p,i)=>`<button class="sw" style="background:${p.hex}" data-i="${i}" aria-pressed="${i===color}" aria-label="${p.name}"><span>${i+1}</span></button>`).join('');
+
+function render(){
+  const dark=matchMedia('(prefers-color-scheme: dark)').matches&&document.documentElement.dataset.theme!=='light'||document.documentElement.dataset.theme==='dark';
+  for(let y=0;y<N;y++)for(let x=0;x<N;x++){
+    const v=grid[y][x];
+    cx.fillStyle=v<0?((x+y)%2?(dark?'#3B2750':'#FFF8E8'):(dark?'#44305A':'#F3EAD3')):PAL[v].hex;
+    cx.fillRect(x*CELL,y*CELL,CELL,CELL);
+  }
+  cx.strokeStyle=dark?'rgba(247,231,180,.18)':'rgba(43,26,58,.14)';cx.lineWidth=1;
+  cx.beginPath();for(let i=1;i<N;i++){cx.moveTo(i*CELL+.5,0);cx.lineTo(i*CELL+.5,512);cx.moveTo(0,i*CELL+.5);cx.lineTo(512,i*CELL+.5)}cx.stroke();
+  if(mirror){cx.strokeStyle='#FF6B9A';cx.lineWidth=2;cx.setLineDash([8,6]);cx.beginPath();cx.moveTo(256,0);cx.lineTo(256,512);cx.stroke();cx.setLineDash([])}
+  for(const p of previews){p.clearRect(0,0,N,N);for(let y=0;y<N;y++)for(let x=0;x<N;x++){const v=grid[y][x];if(v>=0){p.fillStyle=PAL[v].hex;p.fillRect(x,y,1,1)}}}
+  const used=grid.flat().filter(v=>v>=0).length;
+  $('count').textContent=`${used} of 256 pixels filled`;
+  $('undo').disabled=!undo.length;$('redo').disabled=!redo.length;
+  try{localStorage.setItem('pixel-lab-sprite',JSON.stringify(grid))}catch(e){}
+}
+const snap=()=>{undo.push(JSON.stringify(grid));if(undo.length>100)undo.shift();redo=[]};
+function setPx(x,y,v){grid[y][x]=v;if(mirror)grid[y][N-1-x]=v}
+function fill(x,y,v){
+  const t=grid[y][x];if(t===v)return;const st=[[x,y]];
+  while(st.length){const[a,b]=st.pop();if(a<0||b<0||a>=N||b>=N||grid[b][a]!==t)continue;grid[b][a]=v;st.push([a+1,b],[a-1,b],[a,b+1],[a,b-1])}
+}
+function cellAt(e){const r=ed.getBoundingClientRect();return[Math.floor((e.clientX-r.left)/r.width*N),Math.floor((e.clientY-r.top)/r.height*N)]}
+function apply(x,y){
+  if(x<0||y<0||x>=N||y>=N)return;
+  if(tool==='pen')setPx(x,y,color);
+  else if(tool==='erase')setPx(x,y,-1);
+  else if(tool==='fill'){fill(x,y,color);if(mirror)fill(N-1-x,y,color)}
+  else if(tool==='pick'){const v=grid[y][x];if(v>=0)setColor(v);setTool('pen')}
+  render();
+}
+ed.addEventListener('pointerdown',e=>{ed.setPointerCapture(e.pointerId);drawing=true;if(tool!=='pick')snap();apply(...cellAt(e))});
+ed.addEventListener('pointermove',e=>{const[x,y]=cellAt(e);if(x>=0&&y>=0&&x<N&&y<N)$('pos').textContent=`Column ${x+1}, row ${y+1}`;if(drawing&&(tool==='pen'||tool==='erase'))apply(x,y)});
+ed.addEventListener('pointerup',()=>drawing=false);
+ed.addEventListener('pointerleave',()=>$('pos').textContent='Hover the mat to see coordinates');
+
+function setTool(t){tool=t;document.querySelectorAll('[data-tool]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.tool===t))}
+function setColor(i){color=i;pal.querySelectorAll('.sw').forEach(b=>b.setAttribute('aria-pressed',+b.dataset.i===i));if(tool==='erase')setTool('pen')}
+function toast(m){const t=$('toast');t.textContent=m;t.classList.add('on');clearTimeout(toast.h);toast.h=setTimeout(()=>t.classList.remove('on'),1600)}
+function doUndo(){if(!undo.length)return;redo.push(JSON.stringify(grid));grid=JSON.parse(undo.pop());render()}
+function doRedo(){if(!redo.length)return;undo.push(JSON.stringify(grid));grid=JSON.parse(redo.pop());render()}
+
+document.querySelectorAll('[data-tool]').forEach(b=>b.addEventListener('click',()=>setTool(b.dataset.tool)));
+pal.addEventListener('click',e=>{const b=e.target.closest('.sw');if(b)setColor(+b.dataset.i)});
+$('mirror').addEventListener('click',()=>{mirror=!mirror;$('mirror').setAttribute('aria-pressed',mirror);render()});
+$('undo').addEventListener('click',doUndo);$('redo').addEventListener('click',doRedo);
+$('clear').addEventListener('click',()=>{snap();grid=grid.map(r=>r.map(()=>-1));render();toast('Cleared. Undo brings the frog back.')});
+$('copy').addEventListener('click',async()=>{
+  const txt=grid.map(r=>r.map(v=>v<0?'.':PAL[v].k).join('')).join('\n');
+  try{await navigator.clipboard.writeText(txt);toast('Copied sprite as text')}catch(e){toast('Copy was blocked by the browser')}
+});
+document.addEventListener('keydown',e=>{
+  if(e.target.matches('input,textarea'))return;
+  const k=e.key.toLowerCase();
+  if((e.metaKey||e.ctrlKey)&&k==='z'){e.preventDefault();e.shiftKey?doRedo():doUndo();return}
+  if(e.metaKey||e.ctrlKey||e.altKey)return;
+  if(k==='b')setTool('pen');else if(k==='e')setTool('erase');else if(k==='f')setTool('fill');else if(k==='i')setTool('pick');
+  else if(k==='m')$('mirror').click();else if(/^[1-8]$/.test(k))setColor(+k-1);
+});
+matchMedia('(prefers-color-scheme: dark)').addEventListener('change',render);
+new MutationObserver(render).observe(document.documentElement,{attributes:true,attributeFilter:['data-theme']});
+render();
+}
+</script>
+</body>
+</html>
